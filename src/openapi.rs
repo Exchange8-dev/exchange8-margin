@@ -106,7 +106,7 @@ crate::openapi::w::margin_health,
     security(),
     tags(
         (name = "margin", description = "Exchange8:Margin"),
-        (name = "exchange8-admin", description = "Exchange8 admin surface (RFW)"),
+        (name = "exchange8-admin", description = "Exchange8 admin surface (SDUI)"),
         (name = "policy", description = "Shield policy administration (shared surface)"),
     ),
 )]

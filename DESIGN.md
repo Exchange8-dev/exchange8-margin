@@ -120,7 +120,7 @@ service):
 3. `extend_router` mounts: `/v1/health` (shell), the Shield policy-admin API
    (`mount_policy_admin`), the RLS-scoped query routes
    (`/v1/positions`, `/v1/margin-accounts`, `/v1/liquidations`) and their
-   `/v1/admin/*` RFW data aliases.
+   `/v1/admin/*` SDUI data aliases.
 4. DBX producer relay: drains `margin.outbox` to Bus `POST /v1/produce`
    (M2M `sentin8:bus:produce`, DCR-cert-bound; pg_notify
    `margin_outbox_changed` wake-up + 5s safety poll; fail-open).
@@ -129,7 +129,7 @@ service):
 6. `registration::print` serves `--print-registration`: the `scope-mirror`
    Shield set, the `exchange8_margin_service` PostgreSQL role (grants in db
    `exchange8` only, no BYPASSRLS, no cross-schema grants), the
-   `Exchange8MarginCallOpen` error code, RFW admin pages, and the six M2M
+   `Exchange8MarginCallOpen` error code, SDUI admin pages, and the six M2M
    grant workloads.
 
 ### Component diagram
@@ -141,7 +141,7 @@ graph TD
         POS["GET /v1/positions"]
         ACC["GET /v1/margin-accounts"]
         LIQ["GET /v1/liquidations"]
-        ADMINALIAS["GET /v1/admin/positions · /v1/admin/margin-accounts · /v1/admin/liquidations (RFW data aliases)"]
+        ADMINALIAS["GET /v1/admin/positions · /v1/admin/margin-accounts · /v1/admin/liquidations (SDUI data aliases)"]
         SHIELDADMIN["Shield admin API (policy-sets · relations · attributes)"]
     end
     subgraph RiskCore["Pure risk core"]
@@ -537,9 +537,9 @@ stateDiagram-v2
 | User / app queries (M2M or user bearer) | `GET /v1/positions` | bearer verify → tenant resolve → Shield `exchange8:position:read` → RLS context (+ explicit `env_id` WHERE) | filters `account_id`, `contract_id`, `open_only`; limit ≤ 500 (default 100) |
 | User / app queries | `GET /v1/margin-accounts` | Shield `exchange8:margin:read` | equity, bps levels, last mark |
 | User / app queries | `GET /v1/liquidations` | Shield `exchange8:margin:read` | recent events (limit 200), close-plan facts + state |
-| Admin (RFW data aliases) | `GET /v1/admin/positions`, `GET /v1/admin/margin-accounts`, `GET /v1/admin/liquidations` | same Shield scopes as the data routes | alias the same handlers (RFW renderer is POST; declared data endpoints) |
+| Admin (SDUI data aliases) | `GET /v1/admin/positions`, `GET /v1/admin/margin-accounts`, `GET /v1/admin/liquidations` | same Shield scopes as the data routes | alias the same handlers (SDUI renderer is POST; declared data endpoints) |
 | Admin (Shield) | shared policy-admin API (`/v1/admin/policy-sets*`, `/v1/admin/relations*`, `/v1/admin/attributes*`) | `exchange8:margin:policy:read` / `exchange8:margin:policy:write` (role `exchange8:margin:admin`); platform-admin scopes via the mirror | shared `mount_policy_admin` mount, one policy cache with the request path |
-| Admin (declared) | RFW pages `positions` / `accounts` / `liquidations` (`/v1/admin/ui/...`) | role `exchange8:admin` (scopes `exchange8:position:read`, `exchange8:margin:{read,write}`) and `exchange8:margin:admin` (policy scopes) | declared at enrollment (`AdminUi` `service_flag: "exchange8-margin"`) |
+| Admin (declared) | SDUI pages `positions` / `accounts` / `liquidations` (`/v1/admin/ui/...`) | role `exchange8:admin` (scopes `exchange8:position:read`, `exchange8:margin:{read,write}`) and `exchange8:margin:admin` (policy scopes) | declared at enrollment (`AdminUi` `service_flag: "exchange8-margin"`) |
 | Health | `GET /v1/health` | unauthenticated (shell) | liveness + drain gauge for Sentin8:Captain |
 | In | Bus events (trades, index, settlement due, position adjustments) | consume workloads `exchange8:margin`/`margin` (M2M, `sentin8:bus:consume`) | cycle/MTM/expiry inputs |
 | Out | Bus `POST /v1/produce` | M2M `sentin8:bus:produce` (+`sentin8:stat:measure`) | workloads `exchange8:margin`/`margin` |
@@ -555,7 +555,7 @@ funding applications, position updates, expiry settlements):
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UI as Sentin8:Dash (RFW) / trader app
+    participant UI as Sentin8:Dash (SDUI) / trader app
     participant BFF as Sentin8:BFF
     participant MG as Exchange8:Margin query routes
     participant SHIELD as Shield engine cache
@@ -898,7 +898,7 @@ graph TD
   own-env context sees exactly its probe row; cross-env zero rows - all
   inside one rolled-back transaction; hermetic offline skip.
 - **Deliberately not tested here:** platform token verification internals,
-  Shield engine internals beyond the wiring, RFW rendering, Bus/Sys wire
+  Shield engine internals beyond the wiring, SDUI rendering, Bus/Sys wire
   formats, E2E UI surfaces - owned by the platform's own suites (covered in
   the platform testing strategy doc).
 
@@ -933,7 +933,7 @@ graph TD
 - Durable `margin.margin_call` lifecycle (acknowledgment, expiry, escalation)
   and whether margin calls block further opening trades in the pre-trade
   pipeline (Exchange8:Risk reads) - exchange-policy decision pending.
-- RFW admin page mounts for the declared
+- SDUI admin page mounts for the declared
   `/v1/admin/ui/{positions,accounts,liquidations}` pages and the accounts
   data-endpoint alias (`/v1/admin/accounts` vs `/v1/admin/margin-accounts`)
   are open.

@@ -39,8 +39,8 @@
 | American pricing | Cox-Ross-Rubinstein tree pricing/Greeks capturing the early-exercise premium |
 | Portfolio netting | Account-level Greeks: underlying legs (±qty) + option legs (qty × multiplier × per-unit Greek); delta-equivalent notional, gamma, vega risk limits |
 | Futures/option expiry | Settlement-price observation windows, cash P&L settlement, physical delivery obligations, idempotent settlement state machine (open → expiring → settled) |
-| Query surfaces | RLS-scoped positions, margin-account, and liquidation views (+ RFW admin aliases) for dashboards and apps |
-| Admin surfaces | Shield policy administration (shared platform mount) and declared RFW admin pages (positions / accounts / liquidations) |
+| Query surfaces | RLS-scoped positions, margin-account, and liquidation views (+ SDUI admin aliases) for dashboards and apps |
+| Admin surfaces | Shield policy administration (shared platform mount) and declared SDUI admin pages (positions / accounts / liquidations) |
 
 ### What the service does NOT own (business boundary)
 
@@ -286,7 +286,7 @@ adjustments, Shield policy-set updates (hot reload).
     decisions: state lives in the database, the next cycle recomputes, and
     expiry settlement replays idempotently.
 14. Admin/dashboards access margin data only through the Shield-gated,
-    RLS-scoped API (query routes + RFW aliases), with platform-admin access
+    RLS-scoped API (query routes + SDUI aliases), with platform-admin access
     preserved through the mirror's admin permits.
 
 ## 10. Open Business Questions

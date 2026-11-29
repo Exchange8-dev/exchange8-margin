@@ -40,7 +40,7 @@ fn extend_router(
     sentin8::shell::mount_policy_admin(
         // MTM/funding run on Sentin8:Cron + index events (design §4).
         // The HTTP router exposes the positions/margin query API (RLS-scoped)
-        // + health; admin/RFW data endpoints alias the same handlers.
+        // + health; admin/SDUI data endpoints alias the same handlers.
         app.route(
             "/v1/positions",
             axum::routing::get(handlers::list_positions),

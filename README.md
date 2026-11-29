@@ -23,7 +23,7 @@ tokio, and no database dependency. The service binary wraps them in the
 Sentin8 platform shell (`sentin8::shell`): axum HTTP/ TLS surface,
 `--print-registration` self-registration, DB pool, health endpoint, Shield
 The HTTP data surface is the RLS-scoped query API for positions, margin
-accounts, and liquidations plus RFW admin aliases; cycle scheduling (margin
+accounts, and liquidations plus SDUI admin aliases; cycle scheduling (margin
 cycles, MTM runs, funding, expiry) is delegated to Sentin8:Cron. Durable event
 delivery rides the platform planes: the local `margin.outbox` relays to
 Sentin8:Bus and `margin.audit_journal` pushes to Sentin8:Sys.
@@ -290,7 +290,7 @@ source modules); signatures are illustrative, not API dumps.
 - **Greeks snapshot writers.** `margin.greeks_snapshot` is a declared cache
   for the options-layer risk checks and the dashboard; the writer cadence
   (per tick / per cycle) and the implied-vol surface feed are open.
-- **RFW admin page mounts.** The declared pages
+- **SDUI admin page mounts.** The declared pages
   (`/v1/admin/ui/positions|accounts|liquidations`) are registered at
   enrollment; the `GET /v1/admin/ui/...` page mounts and the accounts data
   endpoint naming (`/v1/admin/accounts` vs the mounted
