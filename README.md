@@ -1,7 +1,6 @@
 # Exchange8:Margin
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../../LICENSE)
-[![Built with Rust](https://img.shields.io/badge/Built%20with-Rust-orange.svg)](https://www.rust-lang.org/)
 [![Docs](https://img.shields.io/badge/docs/read-3aa757.svg)](https://exchange8.dev/docs/services/margin)
 [![Website](https://img.shields.io/badge/website-exchange8.dev-1a73e8.svg)](https://exchange8.dev)
 
@@ -17,7 +16,7 @@ Black-Scholes-Merton closed form (European) and the Cox-Ross-Rubinstein
 binomial tree (American, early exercise); and runs the futures/expiry
 settlement state machine (`open → expiring → settled`, cash or physical).
 
-The risk core is a set of pure Rust modules (`services/margin/src/margin.rs`,
+The risk core is a set of in-process modules (`services/margin/src/margin.rs`,
 `greeks.rs`, `expiry.rs`): value types and pure functions with no clock, no
 tokio, and no database dependency. The service binary wraps them in the
 Sentin8 platform shell (`sentin8::shell`): axum HTTP/ TLS surface,
